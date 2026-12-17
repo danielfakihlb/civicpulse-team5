@@ -3,8 +3,14 @@
 Load every monthly file:
     python -m pipeline.run
 
-Load one month only:
+Load one month only (adds to or replaces that month in the existing database):
     python -m pipeline.run --month 2025-11
+
+Load all months in reverse order (same result as forward order):
+    python -m pipeline.run --reverse
+
+A full run (no --month) starts from an empty database, so the run log shows
+each month exactly once.
 
 Put the client's CSV files (and the targets file) in data/raw/ first.
 The raw files are never changed, and they stay out of the repository.
@@ -20,19 +26,22 @@ RAW_DIR = os.path.join("data", "raw")
 FILE_PATTERN = "AEFS_requests_20*.csv"  # the twelve monthly files, not the targets file
 
 
-def monthly_files(month=None):
-    files = sorted(glob.glob(os.path.join(RAW_DIR, FILE_PATTERN)))
+def monthly_files(month=None, reverse=False):
+    files = sorted(glob.glob(os.path.join(RAW_DIR, FILE_PATTERN)), reverse=reverse)
     if month:
         files = [f for f in files if file_month(f) == month]
     return files
 
 
-def run(month=None):
-    files = monthly_files(month)
+def run(month=None, reverse=False):
+    files = monthly_files(month, reverse)
     if not files:
         print(f"No monthly files found in {RAW_DIR}/" + (f" for {month}" if month else "")
               + ". Put the client's CSV files there and run again.")
         return []
+
+    if month is None and os.path.exists(DB_PATH):
+        os.remove(DB_PATH)  # full rebuild from the raw files
 
     entries = [load_month(f) for f in files]
 
@@ -49,7 +58,9 @@ def run(month=None):
 def main():
     parser = argparse.ArgumentParser(description="CivicPulse pipeline")
     parser.add_argument("--month", help="load one month only, e.g. 2025-11")
-    run(parser.parse_args().month)
+    parser.add_argument("--reverse", action="store_true", help="load the files newest first")
+    args = parser.parse_args()
+    run(args.month, args.reverse)
 
 
 if __name__ == "__main__":
