@@ -39,7 +39,13 @@ You need Python 3.11 or later.
 python -m pipeline.run
 ```
 
-It prints rows read, loaded and set aside for each file and writes a run log to `logs/`.
+It loads each file into DuckDB (`data/processed/civicpulse.duckdb`), checks every row, and prints rows read, loaded and set aside. Load one month only with:
+
+```
+python -m pipeline.run --month 2025-11
+```
+
+Tables: `fact_request` (rows that passed every check), `rejected_rows` (rows set aside, with a reason code) and `run_log` (one row per file loaded). Loading a month again replaces it, so it never creates duplicates. The latest full run is in [`docs/run_log.md`](docs/run_log.md).
 
 With Docker instead:
 
