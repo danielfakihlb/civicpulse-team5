@@ -31,3 +31,9 @@ Definitions sent in two messages (volume, time to complete, open backlog; then w
 | 16 | Penalty exposure | Per site; the cap applies to each site's own monthly total. Show the uncapped figure beside the capped one. | `site_month` and the dashboard show exposure before and after the cap |
 | 17 | Open past time at month end | Counts as a breach for that month. | Breach rule in `pipeline/measures.py` |
 | 18 | Who sees what | Finance sees penalty exposure for all sites; site managers see only their own site. | Finance uses the main dashboard link. Each site manager gets a link ending in `?site=<SITE NAME>`, which shows only that site. This separates the views but is not a login; a password per site needs the hosting to support sign-in. |
+
+## Change request 1 (week 3): restate breaches without time on hold
+
+| # | Topic | Decision | Status |
+|---|---|---|---|
+| 19 | Restated statement for one association's site | Breaches and exposure restated leaving out requests that ended on hold, shown beside the original, which stays unchanged. Release 1.1, not the December release. Details in `docs/change_request_1.md`. | Reply sent 1 Jan 2027. Effort, risk and timing agreed (release 1.1 by 5 Jan; hold times from Feb). Restatement only for the agreed site, labelled, beside the original. Site name pending |

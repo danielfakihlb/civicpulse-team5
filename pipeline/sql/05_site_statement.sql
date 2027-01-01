@@ -17,7 +17,10 @@ SELECT
     count(*) FILTER (WHERE r.breached AND NOT r.shift_end_flag) AS breaches_excl_shift_end,
     CASE r.priority WHEN 'P1' THEN s.p1_rate WHEN 'P2' THEN s.p2_rate ELSE s.p3_rate END AS rate,
     count(*) FILTER (WHERE r.breached)
-      * CASE r.priority WHEN 'P1' THEN s.p1_rate WHEN 'P2' THEN s.p2_rate ELSE s.p3_rate END AS exposure
+      * CASE r.priority WHEN 'P1' THEN s.p1_rate WHEN 'P2' THEN s.p2_rate ELSE s.p3_rate END AS exposure,
+    -- Change request 1 (restated statement): the same, leaving out requests that ended on hold.
+    count(*) FILTER (WHERE r.breached AND NOT r.on_hold_now)
+      * CASE r.priority WHEN 'P1' THEN s.p1_rate WHEN 'P2' THEN s.p2_rate ELSE s.p3_rate END AS exposure_excl_on_hold
 FROM request_measures r
 JOIN dim_site s USING (site)
 WHERE r.site <> 'UNALLOCATED'
@@ -35,7 +38,11 @@ SELECT
     sum(st.breaches)                 AS breaches,
     sum(st.exposure)                 AS exposure_before_cap,
     s.monthly_cap,
-    least(sum(st.exposure), s.monthly_cap) AS exposure
+    least(sum(st.exposure), s.monthly_cap) AS exposure,
+    -- Change request 1: restated, leaving out requests that ended on hold, cap applied.
+    sum(st.breaches_excl_on_hold)    AS breaches_excl_on_hold,
+    sum(st.exposure_excl_on_hold)    AS exposure_excl_on_hold_before_cap,
+    least(sum(st.exposure_excl_on_hold), s.monthly_cap) AS exposure_excl_on_hold
 FROM site_statement st
 JOIN dim_site s USING (site)
 GROUP BY st.site, st.month, s.monthly_cap

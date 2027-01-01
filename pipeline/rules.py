@@ -110,3 +110,10 @@ def shift_end_flag(completed):
     """Completed between 5:45 pm and 6:15 pm (decision 1)."""
     minutes = completed.dt.hour * 60 + completed.dt.minute
     return completed.notna() & minutes.between(17 * 60 + 45, 18 * 60 + 15)
+
+
+# Change request 1: sites whose association agreed that time waiting for the resident
+# does not count. Only these sites get a restated statement (requests that ended on hold
+# left out), shown beside the original, which stays the deduction basis.
+# Add the site name here once the client confirms it, e.g. {"PALM COURT"}.
+RESTATEMENT_SITES = set()

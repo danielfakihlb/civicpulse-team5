@@ -70,6 +70,12 @@ Run the automatic checks:
 python -m pytest
 ```
 
+## Findings report and change request
+
+- Findings report for management: [`report/findings.md`](report/findings.md). Rebuild its numbers and charts with `python -m report.build_report`.
+- Change request 1 (restated statement without time on hold): [`docs/change_request_1.md`](docs/change_request_1.md).
+- Privacy and rebuild check: [`docs/privacy_and_rebuild_check.md`](docs/privacy_and_rebuild_check.md).
+
 ## Folders
 
 | Folder | Contents |
@@ -78,7 +84,8 @@ python -m pytest
 | `tests/` | Automatic checks, run on every pull request |
 | `data/raw/` | The client's files (not committed) |
 | `dashboard/` | The Streamlit dashboard and its data (no personal data) |
-| `docs/` | Decision log, design, measures and checks |
+| `docs/` | Decision log, design, measures, checks and change request |
+| `report/` | Findings report, charts and the queries behind every number |
 
 ## Stack
 

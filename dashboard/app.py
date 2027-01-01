@@ -22,7 +22,7 @@ DEFAULT_MONTH = "2026-10" # month shown first in the statement tab
 
 DATA = os.path.join(os.path.dirname(__file__), "data")
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from pipeline import measures  # noqa: E402  every measure comes from this one module (R10)
+from pipeline import measures, rules  # noqa: E402  every measure comes from this one module (R10)
 st.set_page_config(page_title="CivicPulse · Aravali Estates", layout="wide")
 st.markdown("""<style>
     html, body, [class*="css"] { font-size: 18px; }
@@ -214,6 +214,34 @@ with tab_statement:
         x[1].metric("Monthly cap", rupees(t.monthly_cap))
         x[2].metric("Exposure with cap", rupees(t.exposure))
         x[3].metric("Within time", f"{t.within_time_pct:.1f}%")
+    restate_sql = """
+        SELECT CASE priority WHEN 'P1' THEN 'P1 Emergency' WHEN 'P2' THEN 'P2 Urgent' ELSE 'P3 Routine' END AS Priority,
+               breaches                                  AS "Breaches (original)",
+               breaches - breaches_excl_on_hold          AS "Removed: ended on hold",
+               breaches_excl_on_hold                     AS "Breaches (restated)",
+               rate                                      AS "Rate (₹)",
+               exposure - exposure_excl_on_hold          AS "Removed (₹)",
+               exposure_excl_on_hold                     AS "Restated exposure (₹)"
+        FROM site_statement WHERE site = ? AND month = ? ORDER BY priority"""
+    if len(tot) and s_site not in rules.RESTATEMENT_SITES:
+        st.caption("No restatement is agreed for this site. The statement above is the deduction basis.")
+    if len(tot) and s_site in rules.RESTATEMENT_SITES:
+        st.divider()
+        st.subheader("Restatement: time waiting for the resident excluded")
+        st.warning("RESTATEMENT ONLY (change request 1). This does not replace the original statement "
+                   "above, which remains the deduction basis.")
+        st.dataframe(q(restate_sql, (s_site, s_month)), hide_index=True, width="stretch")
+        r = st.columns(4)
+        r[0].metric("Original exposure with cap", rupees(t.exposure))
+        r[1].metric("Removed: requests that ended on hold",
+                    f"{int(t.breaches - t.breaches_excl_on_hold):,} breaches")
+        r[2].metric("Restated before cap", rupees(t.exposure_excl_on_hold_before_cap))
+        r[3].metric("Restated with cap", rupees(t.exposure_excl_on_hold))
+        st.caption("Only requests whose current status is ON HOLD can be removed: the files keep no "
+                   "hold history, so requests held earlier and later completed are still counted. "
+                   "From January, recorded hold start and end times will replace this.")
+        show_query(restate_sql, (s_site, s_month))
+        st.divider()
     hold = q("SELECT sum(breaches) b, sum(breaches_excl_on_hold) h, sum(breaches_excl_shift_end) s "
              "FROM site_statement WHERE site = ? AND month = ?", (s_site, s_month)).iloc[0]
     st.caption(f"Breaches: {int(hold.b or 0)} in all · {int(hold.h or 0)} without requests on hold now · "
