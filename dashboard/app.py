@@ -73,11 +73,22 @@ bounds = q("SELECT min(raised_at)::DATE AS lo, max(raised_at)::DATE AS hi FROM r
 all_sites = q("SELECT DISTINCT site FROM requests ORDER BY site")["site"].tolist()
 all_cats = q("SELECT DISTINCT category FROM requests ORDER BY category")["category"].tolist()
 
+# Finance opens the plain link and sees every site. A site manager gets a link ending in
+# ?site=<SITE NAME> (for example ?site=PALM%20COURT), which locks the whole dashboard to that site.
+locked = st.query_params.get("site", "").strip().upper()
+if locked and locked not in all_sites:
+    st.error(f"Unknown site in the link: {locked}")
+    st.stop()
+
 st.sidebar.title("Filters")
 dates = st.sidebar.date_input("Date raised", (bounds.lo, bounds.hi),
                               min_value=bounds.lo, max_value=bounds.hi)
 start, end = (dates if isinstance(dates, tuple) and len(dates) == 2 else (bounds.lo, bounds.hi))
-sites = st.sidebar.multiselect("Site", all_sites, placeholder="All sites")
+if locked:
+    sites = [locked]
+    st.sidebar.markdown(f"**Site:** {locked.title()}  \n_Site manager view: this link shows one site only._")
+else:
+    sites = st.sidebar.multiselect("Site", all_sites, placeholder="All sites")
 cats = st.sidebar.multiselect("Category", all_cats, placeholder="All categories")
 prios = st.sidebar.multiselect("Priority", ["P1", "P2", "P3"], placeholder="All priorities")
 st.sidebar.caption("Priority comes from the category. Amenity bookings, visitor passes "
@@ -109,11 +120,14 @@ with tab_overview:
     c = st.columns(3)
     c[0].metric("Requests", f"{int(k.volume):,}")
     c[1].metric("Within contract time", f"{(k.within_time_pct or 0):.1f}%")
-    c[2].metric("Penalty exposure (capped)", rupees(exposure["exposure"].sum()))
+    c[2].metric("Penalty exposure (capped)", rupees(exposure["exposure"].sum()),
+                help=f"Before caps: {rupees(exposure['exposure_before_cap'].sum())}")
     c = st.columns(3)
     c[0].metric("Still open", f"{int(k.open_backlog):,}")
     c[1].metric("Median hours to complete", f"{(k.median_hours or 0):.1f}")
     c[2].metric("90th percentile hours", f"{(k.p90_hours or 0):.1f}")
+    st.caption(f"Penalty exposure before caps: {rupees(exposure['exposure_before_cap'].sum())}. "
+               "The cap applies to each site's own monthly total.")
     st.caption("Hours to complete count every hour from raised to completed. Within contract time "
                "uses each site's own terms. Exposure is breaches × the site's rate, capped per site "
                "and month. Unallocated requests have no contract and carry no penalty.")
@@ -121,19 +135,23 @@ with tab_overview:
 
     st.subheader("Sites ranked by penalty exposure")
     ranked, rank_sql = m_summary(W + " AND site <> 'UNALLOCATED'", tuple(params), by="site", extra=True)
-    ranked = ranked.merge(exposure.groupby("site", as_index=False)["exposure"].sum(), on="site", how="left")
+    ranked = ranked.merge(exposure.groupby("site", as_index=False)[["exposure_before_cap", "exposure"]].sum(),
+                          on="site", how="left")
+    ranked["exposure_before_cap"] = ranked["exposure_before_cap"].fillna(0).astype(int)
     ranked["exposure"] = ranked["exposure"].fillna(0).astype(int)
     ranked = ranked.sort_values("exposure", ascending=False).head(TOP_SITES)
     ranked.insert(0, "rank", range(1, len(ranked) + 1))
     ranked = ranked[["rank", "site", "volume", "within_time_pct", "breaches", "breaches_on_hold",
-                     "median_hours", "exposure"]]
+                     "median_hours", "exposure_before_cap", "exposure"]]
     st.dataframe(
         ranked.rename(columns={"site": "Site", "rank": "#", "volume": "Requests",
                                "within_time_pct": "Within time %", "breaches": "Breaches",
                                "breaches_on_hold": "of which on hold", "median_hours": "Median hours",
+                               "exposure_before_cap": "Exposure before cap (₹)",
                                "exposure": "Exposure (₹, capped)"}),
         hide_index=True, width="stretch",
-        column_config={"Exposure (₹, capped)": st.column_config.NumberColumn(format="localized")})
+        column_config={"Exposure (₹, capped)": st.column_config.NumberColumn(format="localized"),
+                       "Exposure before cap (₹)": st.column_config.NumberColumn(format="localized")})
     unalloc = q(f"SELECT count(*) AS n FROM requests WHERE {W} AND site = 'UNALLOCATED'", params).n[0]
     st.caption(f"Unallocated requests in this view: {unalloc:,} (no site, so no contract terms).")
     show_query(rank_sql, params)
@@ -162,17 +180,19 @@ with tab_overview:
                       f"({', '.join('?' * len(prios))}))")
             bp += prios
         backlog_sql = f"""
-            SELECT day, sum(open_end_of_day) AS open_requests
-            FROM daily_site_category WHERE {' AND '.join(bw)}
-            GROUP BY day ORDER BY day"""
-        st.area_chart(q(backlog_sql, bp).set_index("day"), color="#f59e0b", height=320)
-        st.caption("Requests still open at the end of each day.")
+            SELECT d.day, c.priority, sum(d.open_end_of_day) AS open_requests
+            FROM daily_site_category d JOIN dim_category c USING (category)
+            WHERE {' AND '.join('d.' + x if x.startswith(('day', 'site', 'category')) else x for x in bw)}
+            GROUP BY d.day, c.priority ORDER BY d.day"""
+        backlog = q(backlog_sql, bp).pivot(index="day", columns="priority", values="open_requests").fillna(0)
+        st.area_chart(backlog, color=["#dc2626", "#f59e0b", "#94a3b8"][:len(backlog.columns)], height=320)
+        st.caption("Requests still open at the end of each day, by priority (P1 red, P2 amber, P3 grey).")
         show_query(backlog_sql, bp)
 
 # ---- Monthly site statement (R22, client layout) ------------------------------------
 with tab_statement:
     months = q("SELECT DISTINCT month FROM site_month ORDER BY month")["month"].tolist()
-    contract_sites = [s for s in all_sites if s != "UNALLOCATED"]
+    contract_sites = [locked] if locked else [s for s in all_sites if s != "UNALLOCATED"]
     a, b = st.columns(2)
     s_site = a.selectbox("Site", contract_sites,
                          index=contract_sites.index(sites[0]) if sites and sites[0] in contract_sites else 0)
@@ -216,11 +236,12 @@ with tab_week:
                count(*) FILTER (WHERE raised_at < we AND (completed_at IS NULL OR completed_at >= we)
                                 AND due_at < we)                                                  AS "Beyond time"
         FROM requests, w
+        WHERE ? = '' OR site = ?
         GROUP BY site ORDER BY site"""
     st.subheader(f"Weekly request position: week ending {wk + pd.Timedelta(days=6):%d %b %Y}")
-    st.dataframe(q(week_sql, (str(wk), str(wk))), hide_index=True, width="stretch", height=600)
+    st.dataframe(q(week_sql, (str(wk), str(wk), locked, locked)), hide_index=True, width="stretch", height=600)
     st.caption("Emergencies of the week are in the Breached requests tab (filter Priority = P1).")
-    show_query(week_sql, (str(wk), str(wk)))
+    show_query(week_sql, (str(wk), str(wk), locked, locked))
 
 # ---- Breached requests (R21: by request number and flat, no names) ------------------------
 with tab_breaches:
@@ -228,12 +249,16 @@ with tab_breaches:
         SELECT req_no AS "Request", site AS Site, flat AS Flat, category AS Category, priority AS Priority,
                raised_at AS Raised, completed_at AS Completed, due_at AS "Due by",
                round(contract_hours, 1) AS "Hours (contract)", allowed_hours AS "Allowed",
-               breach_type AS "Breach", status AS Status
+               breach_type AS "Breach", status AS Status,
+               CASE WHEN shift_end_flag THEN 'Yes' ELSE '' END AS "Completed 5:45–6:15 pm"
         FROM requests WHERE {W} AND breached
         ORDER BY site, raised_at"""
     lst = q(list_sql, params)
     st.subheader(f"Breached requests: {len(lst):,}")
     st.dataframe(lst, hide_index=True, width="stretch", height=600)
     st.download_button("Download as CSV", lst.to_csv(index=False), "breached_requests.csv")
-    st.caption("Residents are never shown by name or mobile number.")
+    fl = int((lst["Completed 5:45–6:15 pm"] == "Yes").sum())
+    st.caption(f"{fl:,} of these breaches were completed between 5:45 and 6:15 pm, when completions "
+               "are often logged at shift end. P1 (emergency) is measured on completion time only: "
+               "response time is not recorded. Residents are never shown by name or mobile number.")
     show_query(list_sql, params)

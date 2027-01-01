@@ -10,7 +10,7 @@ For each request in fact_request this adds:
   due_at             when the allowed time runs out
   within_time        completed within the allowed hours
   breached           completed late, or still open when the allowed time ran out before
-                     the end of the month it was raised in (decision 7 still pending)
+                     the end of the month it was raised in (decision 7, agreed)
 
 The result is the table request_measures. The SQL files in pipeline/sql build the
 daily table and the site statements from it.

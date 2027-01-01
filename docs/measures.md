@@ -6,7 +6,7 @@ Every measure is defined once, in `pipeline/measures.py` (R10). The five measure
 
 ## Client agreement
 
-Sent to Col. Arvind Rathee (Retd.) in the Team Workspace for agreement. His reply will be recorded here and in `docs/decision_log.md`.
+Sent to Col. Arvind Rathee (Retd.) in the Team Workspace on 1 January 2027. He agreed to the definitions with conditions, all built: duplicates keep the earliest opening time; P1 is measured on completion only, with the 5:45–6:15 pm flag shown; backlog shown by priority; breaches shown with and without shift-end completions; penalty capped per site with the uncapped figure beside it; open requests past their time at month end count as breaches; Finance sees all sites and site managers only their own. Details in `docs/decision_log.md`, decisions 12 to 18.
 
 ## Definitions
 
@@ -14,7 +14,7 @@ Sent to Col. Arvind Rathee (Retd.) in the Team Workspace for agreement. His repl
 |---|---|---|
 | Requests raised | Requests raised in the period, counted by the day they were raised. A request belongs to the month it was raised. Amenity bookings, visitor passes, TEST rows and duplicates are not requests. | R11, rules 1, 4, 6, 7 |
 | Completed | Requests with a completion time. | R11 |
-| Open backlog | Requests still open at the end of each day (raised before midnight and not completed by then), with their average age in days. | R14 |
+| Open backlog | Requests still open at the end of each day (raised before midnight and not completed by then), with their average age in days, shown by priority so P1 is visible on its own. | R14 |
 | Hours to complete | Hours from raised to completed, counting every hour. Reported as the median and the 90th percentile. Completion times logged at shift end are used as recorded (decision 1). | R12 |
 | Allowed hours | From the targets file, for the site and the request's priority. Priority comes from the category (decision 3). | R15, R16 |
 | Contract hours | Hours to complete on the site's own terms. At WORKING sites, P2 and P3 count only 9 am to 6 pm, Monday to Saturday. P1 always counts every hour (decision 2). | R15 |
@@ -29,9 +29,8 @@ Sent to Col. Arvind Rathee (Retd.) in the Team Workspace for agreement. His repl
 ### Points still to confirm with the client
 
 1. Priority for PLUMBING, ELECTRICAL, SEEPAGE, INTERCOM (P2) and CARPENTRY, PAINTING, PEST CONTROL (P3) is provisional until the full category-to-priority list arrives.
-2. Breach for a request still open at month end: we count it when its allowed time ran out before the month ended (decision 7 pending).
-3. Public holidays at working-hours sites are treated as working days until the list arrives.
-4. The March 2026 grace month for the two new sites is not applied yet, because their names are pending (decision 9).
+2. Public holidays at working-hours sites are treated as working days until the list arrives.
+3. The March 2026 grace month for the two new sites is not applied yet, because their names are pending (decision 9).
 
 ## Three review figures, with the query that reproduces each
 

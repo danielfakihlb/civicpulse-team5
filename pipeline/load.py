@@ -95,7 +95,7 @@ def check_rows(raw, month):
     reject(df.duplicated(subset=raw_cols, keep="first"), "EXACT_DUPLICATE",
            "same values as an earlier row")
     # Channel duplicates: same request number from another channel. We keep the row
-    # raised first (rule pending with the client, decision 10).
+    # raised first (agreed with the client, decision 10).
     order = df.sort_values(["raised_at", "source_row"]).index
     still_in = df.loc[order, "reason_code"].isna()
     dup = df.loc[order][still_in].duplicated(subset=["REQ_NO"], keep="first")
