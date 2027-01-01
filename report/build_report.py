@@ -34,6 +34,11 @@ lakh = FuncFormatter(lambda v, _: f"₹{v / 1e5:.0f}L")
 
 
 def run_queries():
+    if not os.path.exists(DB_PATH):
+        raise SystemExit(
+            f"No database found at {DB_PATH}.\n"
+            "Run python -m pipeline.run first, then run this script again."
+        )
     con = duckdb.connect(DB_PATH, read_only=True)
     out = {}
     for path in sorted(glob.glob(os.path.join(HERE, "queries", "*.sql"))):
