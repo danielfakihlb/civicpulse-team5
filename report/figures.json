@@ -1,0 +1,306 @@
+{
+ "1_exposure_by_site": [
+  {
+   "site": "EMERALD ENCLAVE",
+   "exposure_before_cap": 916100.0,
+   "exposure": 874400.0
+  },
+  {
+   "site": "MANESAR HILLS",
+   "exposure_before_cap": 1229900.0,
+   "exposure": 720000.0
+  },
+  {
+   "site": "ARAVALI HEIGHTS",
+   "exposure_before_cap": 876700.0,
+   "exposure": 701800.0
+  },
+  {
+   "site": "LAKE VISTA",
+   "exposure_before_cap": 989200.0,
+   "exposure": 540000.0
+  },
+  {
+   "site": "TULIP TERRACE",
+   "exposure_before_cap": 636800.0,
+   "exposure": 509000.0
+  },
+  {
+   "site": "SILVER OAKS",
+   "exposure_before_cap": 479900.0,
+   "exposure": 479900.0
+  },
+  {
+   "site": "SUNCITY ARCADE",
+   "exposure_before_cap": 469700.0,
+   "exposure": 469700.0
+  },
+  {
+   "site": "PALM COURT",
+   "exposure_before_cap": 427700.0,
+   "exposure": 411400.0
+  },
+  {
+   "site": "CEDAR CREST",
+   "exposure_before_cap": 499700.0,
+   "exposure": 360000.0
+  },
+  {
+   "site": "ORCHID GARDENS",
+   "exposure_before_cap": 910700.0,
+   "exposure": 360000.0
+  },
+  {
+   "site": "THE GROVE",
+   "exposure_before_cap": 298050.0,
+   "exposure": 298050.0
+  },
+  {
+   "site": "RIDGE VIEW",
+   "exposure_before_cap": 241050.0,
+   "exposure": 241050.0
+  },
+  {
+   "site": "MAPLE RESIDENCY",
+   "exposure_before_cap": 233800.0,
+   "exposure": 233800.0
+  },
+  {
+   "site": "GREEN MEADOWS",
+   "exposure_before_cap": 230050.0,
+   "exposure": 229700.0
+  }
+ ],
+ "2_exposure_by_category": [
+  {
+   "category": "POWER FAILURE",
+   "priority": "P1",
+   "exposure_before_cap": 3330000.0,
+   "exposure": 2582929.0
+  },
+  {
+   "category": "LIFT",
+   "priority": "P1",
+   "exposure_before_cap": 2332500.0,
+   "exposure": 1778416.0
+  },
+  {
+   "category": "PLUMBING",
+   "priority": "P2",
+   "exposure_before_cap": 1030350.0,
+   "exposure": 749770.0
+  },
+  {
+   "category": "ELECTRICAL",
+   "priority": "P2",
+   "exposure_before_cap": 750150.0,
+   "exposure": 555889.0
+  },
+  {
+   "category": "SEEPAGE",
+   "priority": "P2",
+   "exposure_before_cap": 537700.0,
+   "exposure": 419338.0
+  },
+  {
+   "category": "INTERCOM",
+   "priority": "P2",
+   "exposure_before_cap": 305350.0,
+   "exposure": 226115.0
+  },
+  {
+   "category": "CARPENTRY",
+   "priority": "P3",
+   "exposure_before_cap": 72200.0,
+   "exposure": 54255.0
+  },
+  {
+   "category": "PEST CONTROL",
+   "priority": "P3",
+   "exposure_before_cap": 43100.0,
+   "exposure": 32574.0
+  },
+  {
+   "category": "PAINTING",
+   "priority": "P3",
+   "exposure_before_cap": 38000.0,
+   "exposure": 29514.0
+  }
+ ],
+ "3_exposure_from_on_hold": [
+  {
+   "exposure": 6428800.0,
+   "exposure_without_on_hold": 6044300.0,
+   "exposure_from_on_hold": 384500.0,
+   "breaches_on_hold": 1102,
+   "breaches": 9808
+  }
+ ],
+ "4_exposure_by_month": [
+  {
+   "month": "2025-11",
+   "exposure_before_cap": 603950.0,
+   "exposure": 490550.0,
+   "requests": 1882
+  },
+  {
+   "month": "2025-12",
+   "exposure_before_cap": 608050.0,
+   "exposure": 506050.0,
+   "requests": 1802
+  },
+  {
+   "month": "2026-01",
+   "exposure_before_cap": 619650.0,
+   "exposure": 535450.0,
+   "requests": 1844
+  },
+  {
+   "month": "2026-02",
+   "exposure_before_cap": 622850.0,
+   "exposure": 486450.0,
+   "requests": 1765
+  },
+  {
+   "month": "2026-03",
+   "exposure_before_cap": 573300.0,
+   "exposure": 482000.0,
+   "requests": 1695
+  },
+  {
+   "month": "2026-04",
+   "exposure_before_cap": 739150.0,
+   "exposure": 546450.0,
+   "requests": 2161
+  },
+  {
+   "month": "2026-05",
+   "exposure_before_cap": 780550.0,
+   "exposure": 594700.0,
+   "requests": 2278
+  },
+  {
+   "month": "2026-06",
+   "exposure_before_cap": 566400.0,
+   "exposure": 489400.0,
+   "requests": 1880
+  },
+  {
+   "month": "2026-07",
+   "exposure_before_cap": 1011950.0,
+   "exposure": 613650.0,
+   "requests": 3196
+  },
+  {
+   "month": "2026-08",
+   "exposure_before_cap": 1058250.0,
+   "exposure": 648250.0,
+   "requests": 3186
+  },
+  {
+   "month": "2026-09",
+   "exposure_before_cap": 593800.0,
+   "exposure": 497300.0,
+   "requests": 1800
+  },
+  {
+   "month": "2026-10",
+   "exposure_before_cap": 661450.0,
+   "exposure": 538550.0,
+   "requests": 1933
+  }
+ ],
+ "5_exposure_by_site_on_hold": [
+  {
+   "site": "EMERALD ENCLAVE",
+   "exposure_from_on_hold": 66800.0,
+   "exposure": 874400.0
+  },
+  {
+   "site": "SUNCITY ARCADE",
+   "exposure_from_on_hold": 52300.0,
+   "exposure": 469700.0
+  },
+  {
+   "site": "THE GROVE",
+   "exposure_from_on_hold": 49800.0,
+   "exposure": 298050.0
+  },
+  {
+   "site": "GREEN MEADOWS",
+   "exposure_from_on_hold": 39450.0,
+   "exposure": 229700.0
+  },
+  {
+   "site": "ARAVALI HEIGHTS",
+   "exposure_from_on_hold": 37400.0,
+   "exposure": 701800.0
+  },
+  {
+   "site": "MAPLE RESIDENCY",
+   "exposure_from_on_hold": 31950.0,
+   "exposure": 233800.0
+  },
+  {
+   "site": "SILVER OAKS",
+   "exposure_from_on_hold": 31900.0,
+   "exposure": 479900.0
+  },
+  {
+   "site": "PALM COURT",
+   "exposure_from_on_hold": 28000.0,
+   "exposure": 411400.0
+  },
+  {
+   "site": "RIDGE VIEW",
+   "exposure_from_on_hold": 26900.0,
+   "exposure": 241050.0
+  },
+  {
+   "site": "TULIP TERRACE",
+   "exposure_from_on_hold": 14900.0,
+   "exposure": 509000.0
+  },
+  {
+   "site": "CEDAR CREST",
+   "exposure_from_on_hold": 5100.0,
+   "exposure": 360000.0
+  },
+  {
+   "site": "LAKE VISTA",
+   "exposure_from_on_hold": 0.0,
+   "exposure": 540000.0
+  },
+  {
+   "site": "MANESAR HILLS",
+   "exposure_from_on_hold": 0.0,
+   "exposure": 720000.0
+  },
+  {
+   "site": "ORCHID GARDENS",
+   "exposure_from_on_hold": 0.0,
+   "exposure": 360000.0
+  }
+ ],
+ "6_p1_by_category": [
+  {
+   "category": "POWER FAILURE",
+   "requests": 1567,
+   "breaches": 907,
+   "within_time_pct": 42.1,
+   "median_hours": 2.6
+  },
+  {
+   "category": "LIFT",
+   "requests": 1403,
+   "breaches": 614,
+   "within_time_pct": 56.2,
+   "median_hours": 1.5
+  }
+ ],
+ "7_exposure_without_shift_end": [
+  {
+   "exposure_without_shift_end": 6380550.0
+  }
+ ]
+}
