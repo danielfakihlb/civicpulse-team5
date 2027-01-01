@@ -47,6 +47,16 @@ python -m pipeline.run --month 2025-11
 
 Tables: `fact_request` (rows that passed every check), `rejected_rows` (rows set aside, with a reason code) and `run_log` (one row per file loaded). Loading a month again replaces it, so it never creates duplicates. The latest full run is in [`docs/run_log.md`](docs/run_log.md).
 
+A full run also builds the warehouse and the measures (`pipeline/warehouse.py`, SQL in `pipeline/sql/`, measures in `pipeline/measures.py`): `dim_site`, `dim_category`, `dim_calendar`, `request_measures`, `daily_site_category`, `site_statement` and `site_month`. It writes Parquet copies to `data/processed/` and the dashboard data to `dashboard/data/`. Measure definitions and the three review figures are in [`docs/measures.md`](docs/measures.md); check the figures with `python -m pipeline.review`.
+
+## Dashboard
+
+```
+streamlit run dashboard/app.py
+```
+
+Filters for date, site, category and priority; a ranked table of sites; daily and backlog trends; the monthly site statement and the weekly request position in the client's layouts; and the list of breached requests by request number and flat. Every section has a "Show the query" box with the SQL behind it.
+
 With Docker instead:
 
 ```
@@ -67,11 +77,12 @@ python -m pytest
 | `pipeline/` | The pipeline code |
 | `tests/` | Automatic checks, run on every pull request |
 | `data/raw/` | The client's files (not committed) |
-| `docs/` | Decision log and design notes |
+| `dashboard/` | The Streamlit dashboard and its data (no personal data) |
+| `docs/` | Decision log, design, measures and checks |
 
 ## Stack
 
-Python 3.11+, DuckDB over Parquet, pandas, pandera for checks, Streamlit for the dashboard, Docker, GitHub Actions.
+Python 3.11+, DuckDB over Parquet, pandas, Streamlit for the dashboard, Docker, GitHub Actions.
 
 ## Rules we follow
 

@@ -20,6 +20,7 @@ import argparse
 import glob
 import os
 
+from pipeline import warehouse
 from pipeline.load import DB_PATH, file_month, load_month
 
 RAW_DIR = os.path.join("data", "raw")
@@ -51,7 +52,14 @@ def run(month=None, reverse=False):
     if len(entries) > 1:
         tot = {k: sum(e[k] for e in entries) for k in ("rows_read", "rows_loaded", "rows_set_aside")}
         print(f"{'TOTAL':30} {tot['rows_read']:>7} {tot['rows_loaded']:>7} {tot['rows_set_aside']:>10}")
-    print(f"Saved to {DB_PATH} (tables: fact_request, rejected_rows, run_log)")
+    if month is None:
+        warehouse.build()
+        print(f"Saved to {DB_PATH}: fact_request, rejected_rows, run_log, dim_site, dim_category,")
+        print("  dim_calendar, request_measures, daily_site_category, site_statement, site_month")
+        print("Dashboard data written to dashboard/data/")
+    else:
+        print(f"Saved to {DB_PATH} (tables: fact_request, rejected_rows, run_log)")
+        print("Run without --month to rebuild the measures and the dashboard data.")
     return entries
 
 
